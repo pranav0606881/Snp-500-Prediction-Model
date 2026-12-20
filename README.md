@@ -1,82 +1,40 @@
-# S&P 500 Historical Data Analysis and Prediction
+# S&P 500 · Next-day direction classifier
 
-This repository contains a Jupyter Notebook that analyzes historical data for the S&P 500 stock market index and builds a predictive model to forecast future closing prices. The code uses Yahoo Finance data and applies a RandomForestClassifier from scikit-learn to predict whether the closing price will be higher the next day.
+Can historical prices and volume help identify days when the S&P 500 will close higher? This notebook tests that question with a random forest and a chronological backtest over 1990–2021 data.
 
-## Table of Contents
-- [Introduction](#introduction)
-- [Data Collection](#data-collection)
-- [Data Preprocessing](#data-preprocessing)
-- [Model Training](#model-training)
-- [Backtesting](#backtesting)
-- [Usage](#usage)
-- [Results](#results)
-- [Contributing](#contributing)
-- [License](#license)
+[**Run in Google Colab**](https://colab.research.google.com/github/pranav0606881/Snp-500-Prediction-Model/blob/main/STOCKSIDD.ipynb) · [Read the notebook on GitHub](STOCKSIDD.ipynb)
 
-## Introduction
-This project aims to predict the movement of the S&P 500 index using historical data and machine learning techniques. The primary focus is on determining if the closing price of the S&P 500 will increase the next day.
+## Experiment
 
-## Data Collection
-The data is fetched from Yahoo Finance using the `yfinance` package. The historical data for the S&P 500 is retrieved for the maximum available period.
+| Stage | Design |
+| --- | --- |
+| Target | 1 when the next trading day closes higher, 0 otherwise |
+| Baseline | 100 trees using open, high, low, close and volume |
+| Rolling features | Closing price relative to its moving average and counts of prior up days over 2, 5, 60, 250 and 1,000 sessions |
+| Second model | 200 trees with a 0.60 threshold for predicting an up day |
+| Evaluation | Train on the first 2,500 available observations, test on the next 250, then expand the training window and repeat |
 
-## Data Preprocessing
-1. **Loading Data**:
-   - The S&P 500 historical data is loaded into a DataFrame.
-   - The index of the DataFrame is set to the date of each record.
+## How to read the results
 
-2. **Feature Engineering**:
-   - A new column 'Tomorrow' is created to store the closing price of the next day.
-   - A 'Target' column is added to indicate if the closing price will be higher the next day (1 for true, 0 for false).
+Precision measures how often the index rose on days the classifier predicted an increase. Check the number of positive predictions alongside precision. A higher threshold can leave very few predictions.
 
-3. **Data Filtering**:
-   - The data is filtered to include records from January 1, 1990, to December 31, 2021.
+The longest rolling window removes early rows. Compare both models on the same dates before attributing a difference to the new features. The notebook evaluates direction only and does not simulate trading returns or costs.
 
-4. **Rolling Averages and Trends**:
-   - Rolling averages and trends are calculated for different horizons (2, 5, 60, 250, 1000 days).
-   - New predictor columns are added based on these calculations.
+## Run locally
 
-5. **Handling Missing Values**:
-   - Rows with missing values are removed from the dataset.
+```bash
+git clone https://github.com/pranav0606881/Snp-500-Prediction-Model.git
+cd Snp-500-Prediction-Model
+python -m pip install notebook yfinance pandas matplotlib scikit-learn
+python -m notebook STOCKSIDD.ipynb
+```
 
-## Model Training
-A `RandomForestClassifier` is used to train the model. The predictors include 'Close', 'Volume', 'Open', 'High', 'Low', and the newly engineered features.
-
-### Training Steps:
-1. Split the data into training and testing datasets.
-2. Fit the model using the training data.
-3. Make predictions on the test data.
-4. Evaluate the model using precision score.
-
-## Backtesting
-The backtesting function iterates through the data in steps, training and testing the model on specified predictors. It returns concatenated predictions from each iteration for further analysis.
-
-## Usage
-To run the code, follow these steps:
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/sp500-prediction.git
-   cd sp500-prediction
-   ```
-
-2. Install the required packages:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. Run the Jupyter Notebook:
-   ```bash
-   jupyter notebook
-   ```
-
-4. Open `sp500_prediction.ipynb` and run the cells sequentially.
-
-## Results
-- The precision score and the proportion of true 'Target' values in the predictions dataset are calculated.
-- The model's predictions and the actual target values are plotted for visual analysis.
+Run the cells in order. The first cells fetch historical data from Yahoo Finance using yfinance and require network access.
 
 ## Contributing
-Contributions are welcome! Please feel free to submit a Pull Request or open an Issue if you have any suggestions or improvements.
+
+A useful next experiment is to compare both models with an always-up baseline on identical test dates. Include the evaluation dates, precision and number of positive predictions in the pull request.
 
 ## License
-This project is licensed under the MIT License.
+
+[MIT](LICENSE)
